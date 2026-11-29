@@ -9,21 +9,19 @@ namespace CollabWorkspace.Application.features.Workspaces.Commands.CreateWorkspa
     {
         private readonly ICollabWorkspaceDbContext _dbContext;
         private readonly IUserService _userService;
-       
+
         public CreateWorkspaceCommandHandler(ICollabWorkspaceDbContext dbContext, IUserService userService)
         {
             _dbContext = dbContext;
             _userService = userService;
-            
+
         }
 
         public async Task<WorkspaceWithRosterDto> Handle(CreateWorkspaceCommand request, CancellationToken cancellationToken)
         {
-            var userName = await _userService.GetUserNameAsync(request.OwnerId, cancellationToken);
-            if (userName is null)
-            {
-                throw new InvalidOperationException("User not found");
-            }
+            var userName = await _userService.GetUserNameAsync(request.OwnerId, cancellationToken)
+                     ?? throw new InvalidOperationException("User not found");
+
 
             var now = DateTime.UtcNow;
             var workspace = new Workspace
@@ -42,7 +40,7 @@ namespace CollabWorkspace.Application.features.Workspaces.Commands.CreateWorkspa
                 Role = WorkspaceRole.Owner,
                 JoinedAt = now
             });
-           
+
             _dbContext.Workspaces.Add(workspace);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -51,7 +49,9 @@ namespace CollabWorkspace.Application.features.Workspaces.Commands.CreateWorkspa
                 workspace.Id,
                 workspace.Name,
                 workspace.OwnerId,
+                 WorkspaceRole.Owner.ToString(),
                 [new(request.OwnerId, userName)],
+                1,
                 workspace.CreatedAt,
                 workspace.UpdatedAt
 

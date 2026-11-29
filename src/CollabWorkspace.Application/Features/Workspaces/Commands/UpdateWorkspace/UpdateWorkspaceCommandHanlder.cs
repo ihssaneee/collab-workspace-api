@@ -51,7 +51,9 @@ namespace CollabWorkspace.Application.features.Workspaces.Commands.UpdateWorkspa
                 workspace.Id,
                 workspace.Name,
                 workspace.OwnerId,
+                 WorkspaceRole.Owner.ToString(),
                 memberDtos,
+                memberDtos.Count,
                 workspace.CreatedAt,
                 workspace.UpdatedAt);
         }
