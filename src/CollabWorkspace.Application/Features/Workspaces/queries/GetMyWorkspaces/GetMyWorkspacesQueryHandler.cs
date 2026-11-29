@@ -34,12 +34,16 @@ namespace CollabWorkspace.Application.Features.Workspaces.Queries.GetMyWorkspace
                     m.UserId,
                     userNames.GetValueOrDefault(m.UserId,"Unknown") ?? "Unknown"
                 )).ToList();
+               var currentUserRole = w.Members.FirstOrDefault(m => m.UserId == request.UserId)?.Role.ToString() ?? "Unknown";
+
 
                 return new WorkspaceWithRosterDto(
                     w.Id,
                     w.Name,
                     w.OwnerId,
+                    currentUserRole,
                     workspaceMembers,
+                    workspaceMembers.Count,
                     w.CreatedAt,
                     w.UpdatedAt
 

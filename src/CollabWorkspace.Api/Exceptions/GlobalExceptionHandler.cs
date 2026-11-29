@@ -31,6 +31,9 @@ public class GlobalExceptionHandler : IExceptionHandler
             UnauthorizedAccessException => (
                 StatusCodes.Status403Forbidden,
                 "Forbidden"),
+            InvalidOperationException => (
+                StatusCodes.Status400BadRequest,
+                "Invalid operation"),
 
             _ => (
                 StatusCodes.Status500InternalServerError,
