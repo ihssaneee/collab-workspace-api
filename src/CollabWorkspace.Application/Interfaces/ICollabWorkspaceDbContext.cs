@@ -8,6 +8,7 @@ namespace CollabWorkspace.Application.Interfaces
         DbSet<WorkspaceMember> WorkspaceMembers { get; }
         DbSet<Document> Documents { get; }
         DbSet<DocumentBlock> DocumentBlocks { get; }
+        DbSet<WorkspaceInvitation> WorkspaceInvitations { get; }
 
     
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

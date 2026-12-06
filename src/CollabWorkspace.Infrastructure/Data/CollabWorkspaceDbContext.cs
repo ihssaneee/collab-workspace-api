@@ -30,5 +30,7 @@ namespace CollabWorkspace.Infrastructure.Data
         public DbSet<DocumentBlock> DocumentBlocks => Set<DocumentBlock>();
 
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+        public DbSet<WorkspaceInvitation> WorkspaceInvitations => Set<WorkspaceInvitation>();
     }
 }

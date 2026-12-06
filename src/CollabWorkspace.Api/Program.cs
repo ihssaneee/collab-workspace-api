@@ -18,6 +18,7 @@ using CollabWorkspace.Application.features.Workspaces.Commands.CreateWorkspace;
 using FluentValidation;
 using CollabWorkspace.Application.Behaviors;
 using CollabWorkspace.Api.Exceptions;
+using CollabWorkspace.Infrastructure.Settings;
 
 
 
@@ -117,7 +118,14 @@ builder.Services
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection("EmailSettings"));
+
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+
 builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
+
+builder.Services.AddScoped<IInvitationTokenGenerator, InvitationTokenGenerator>();
 
 // ============================================================
 // Authentication

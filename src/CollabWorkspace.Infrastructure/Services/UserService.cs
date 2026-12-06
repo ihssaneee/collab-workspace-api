@@ -1,5 +1,6 @@
 using CollabWorkspace.Application.Interfaces;
 using CollabWorkspace.Infrastructure.Data;
+using CollabWorkspace.Application.DTOs.User;
 using Microsoft.EntityFrameworkCore;
 
 namespace CollabWorkspace.Infrastructure.Services
@@ -16,6 +17,8 @@ namespace CollabWorkspace.Infrastructure.Services
 
         public async Task<string?> GetUserNameAsync(Guid userId, CancellationToken cancellationToken)
         {
+            if (userId == Guid.Empty)
+                return null;
             var user = await _dbContext.Users
                 .Where(u => u.Id == userId)
                 .Select(u => u.UserName)
@@ -40,6 +43,33 @@ namespace CollabWorkspace.Infrastructure.Services
                 .Where(u => distinctIds.Contains(u.Id))
                 .Select(u => new { u.Id, u.UserName })
                 .ToDictionaryAsync(u => u.Id, u => u.UserName, cancellationToken);
+        }
+
+        //user details by id 
+        public async Task<UserDetailsDto?> GetUserDetailsByIdAsync(Guid userId, CancellationToken cancellationToken)
+        {
+            if (userId == Guid.Empty)
+                return null;
+            var user = await _dbContext.Users
+                .Where(u => u.Id == userId)
+                .Select(u => new UserDetailsDto(u.Id, u.UserName, u.Email))
+                .FirstOrDefaultAsync(cancellationToken) ;
+
+            return user;
+        }
+
+        //user details by email
+        public async Task<UserDetailsDto?> GetUserDetailsByEmailAsync(string email, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return null;
+            var normalizedEmail = email.Trim().ToUpperInvariant();
+            var user = await _dbContext.Users
+                .Where(u => u.NormalizedEmail == normalizedEmail)
+                .Select(u => new UserDetailsDto(u.Id, u.UserName, u.Email))
+                .FirstOrDefaultAsync(cancellationToken);
+
+            return user;
         }
 
     }
