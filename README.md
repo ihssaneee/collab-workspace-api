@@ -75,13 +75,13 @@ dotnet user-secrets set "Authentication:Jwt:Issuer" "collab-workspace-api" --pro
 dotnet user-secrets set "Authentication:Jwt:Audience" "collab-workspace-client" --project src/CollabWorkspace.Api
 dotnet user-secrets set "Authentication:Jwt:ExpirationMinutes" "15" --project src/CollabWorkspace.Api
 
-dotnet user-secrets set "EmailSettings:SmtpHost" "localhost" --project src/CollabWorkspace.Api
-dotnet user-secrets set "EmailSettings:SmtpPort" "1025" --project src/CollabWorkspace.Api
+dotnet user-secrets set "EmailSettings:SmtpHost" "smtp.gmail.com" --project src/CollabWorkspace.Api
+dotnet user-secrets set "EmailSettings:SmtpPort" "587" --project src/CollabWorkspace.Api
 dotnet user-secrets set "EmailSettings:SmtpUsername" "" --project src/CollabWorkspace.Api
 dotnet user-secrets set "EmailSettings:SmtpPassword" "" --project src/CollabWorkspace.Api
 dotnet user-secrets set "EmailSettings:FromEmail" "noreply@localhost" --project src/CollabWorkspace.Api
 dotnet user-secrets set "EmailSettings:FromName" "Collab Workspace" --project src/CollabWorkspace.Api
-dotnet user-secrets set "EmailSettings:EnableSsl" "false" --project src/CollabWorkspace.Api
+dotnet user-secrets set "EmailSettings:EnableSsl" "true" --project src/CollabWorkspace.Api
 dotnet user-secrets set "EmailSettings:FrontendBaseUrl" "http://localhost:4200" --project src/CollabWorkspace.Api
 ```
 
