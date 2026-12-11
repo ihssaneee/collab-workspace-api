@@ -10,6 +10,8 @@ using CollabWorkspace.Application.features.Workspaces.Commands.UpdateWorkspace;
 using CollabWorkspace.Application.features.Workspaces.Commands.DeleteWorkspace;
 using CollabWorkspace.Application.Features.Workspaces.Queries.GetMyWorkspaces;
 using CollabWorkspace.Application.features.Workspaces.Queries.GetWorkspace;
+using CollabWorkspace.Application.Features.Workspaces.Commands.SendInvitation;
+using CollabWorkspace.Api.DTOs.WorkspaceInvitation;
 
 
 namespace CollabWorkspace.Api.Controllers
@@ -110,5 +112,22 @@ namespace CollabWorkspace.Api.Controllers
 
             return Ok(response);
         }
+
+        [HttpPost("workspaces/{workspaceId}/invitations")]
+        [Authorize]
+        public async Task<IActionResult> SendInvitationAsync(Guid workspaceId, [FromBody] SendInvitationRequest request, CancellationToken cancellationToken)
+        {
+            Guid? userId = User.GetUserId();
+
+            if (userId == null)
+            {
+                return Unauthorized();
+            }
+
+            var invitationId = await _sender.Send(new SendInvitationCommand(workspaceId,request.InvitedUserEmail, userId.Value, request.Role), cancellationToken);
+
+            return Ok(new { InvitationId = invitationId, Message = "Invitation sent successfully." });
+        }
+
     }
 }

@@ -33,7 +33,7 @@ public class GlobalExceptionHandler : IExceptionHandler
                 "Forbidden"),
             InvalidOperationException => (
                 StatusCodes.Status400BadRequest,
-                "Invalid operation"),
+                exception.Message),
 
             _ => (
                 StatusCodes.Status500InternalServerError,
@@ -43,6 +43,11 @@ public class GlobalExceptionHandler : IExceptionHandler
         if (statusCode == StatusCodes.Status500InternalServerError)
         {
             _logger.LogError(exception, "An unhandled exception occurred.");
+        }
+
+        if (statusCode ==StatusCodes.Status400BadRequest)
+        {
+            _logger.LogWarning(exception, "A validation error occurred.");
         }
 
         var problemDetails = new ProblemDetails
