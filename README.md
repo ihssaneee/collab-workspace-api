@@ -39,6 +39,8 @@ CollabWorkspace.slnx
 
 The API project is the startup project. Domain types stay free of persistence details. Infrastructure implements the interfaces the application layer depends on.
 
+Table shapes, foreign keys, and the entity diagram are in [docs/database.md](docs/database.md).
+
 Workspace roles live on the membership, so the same user can be an owner in one workspace and an editor or member in another.
 
 | Role | Meaning |
