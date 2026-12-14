@@ -118,8 +118,11 @@ builder.Services
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
-builder.Services.Configure<EmailSettings>(
-    builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddOptions<EmailSettings>()
+    .BindConfiguration("EmailSettings")
+    .Validate(s => !string.IsNullOrWhiteSpace(s.FrontendBaseUrl), "FrontendBaseUrl is required.")
+    .Validate(s => !string.IsNullOrWhiteSpace(s.SmtpHost), "SmtpHost is required.")
+    .ValidateOnStart();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 

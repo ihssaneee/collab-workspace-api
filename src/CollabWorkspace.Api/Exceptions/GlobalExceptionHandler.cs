@@ -1,3 +1,4 @@
+using CollabWorkspace.Domain.Exceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -27,13 +28,13 @@ public class GlobalExceptionHandler : IExceptionHandler
             KeyNotFoundException => (
                 StatusCodes.Status404NotFound,
                 "Resource not found"),
+            BusinessRuleException => (
+                StatusCodes.Status400BadRequest,
+                exception.Message),
 
             UnauthorizedAccessException => (
                 StatusCodes.Status403Forbidden,
                 "Forbidden"),
-            InvalidOperationException => (
-                StatusCodes.Status400BadRequest,
-                exception.Message),
 
             _ => (
                 StatusCodes.Status500InternalServerError,

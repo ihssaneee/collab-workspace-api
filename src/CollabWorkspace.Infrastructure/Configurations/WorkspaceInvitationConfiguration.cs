@@ -15,7 +15,9 @@ public class WorkspaceInvitationConfiguration : IEntityTypeConfiguration<Workspa
         builder.HasKey(x => x.Id);
 
 
-        builder.HasIndex(x => new { x.WorkspaceId, x.InvitedEmail, x.Status })
+        builder.HasIndex(x => new { x.WorkspaceId, x.InvitedEmail })
+            .IsUnique()
+            .HasFilter("\"Status\" = 'Pending'")
             .HasDatabaseName("IX_Invitations_Workspace_Email_Status");
 
         builder.HasIndex(x => x.TokenHash)
@@ -39,10 +41,8 @@ public class WorkspaceInvitationConfiguration : IEntityTypeConfiguration<Workspa
             .HasConversion<string>()
             .HasMaxLength(20);
 
-        // Ignore computed property
         builder.Ignore(x => x.IsExpired);
 
-        // Relationships
         builder.HasOne(x => x.Workspace)
             .WithMany()
             .HasForeignKey(x => x.WorkspaceId)

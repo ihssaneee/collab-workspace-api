@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using CollabWorkspace.Domain.Enums;
 using CollabWorkspace.Domain.Entities;
 using CollabWorkspace.Application.DTOs.Email;
+using CollabWorkspace.Domain.Exceptions;
 namespace CollabWorkspace.Application.features.Workspaces.Commands.SendInvitation
 {
     public class SendInvitationCommandHandler : IRequestHandler<SendInvitationCommand, Guid>
@@ -30,7 +31,7 @@ namespace CollabWorkspace.Application.features.Workspaces.Commands.SendInvitatio
 
             var workspace = await _dbContext.Workspaces
                 .FirstOrDefaultAsync(w => w.Id == request.WorkspaceId && w.DeletedAt == null, cancellationToken)
-                ?? throw new InvalidOperationException("Workspace not found.");
+                ?? throw new KeyNotFoundException("Workspace not found.");
 
             if (workspace.OwnerId != request.InvitationSenderId)
             {
@@ -43,7 +44,7 @@ namespace CollabWorkspace.Application.features.Workspaces.Commands.SendInvitatio
 
             if (senderDetails?.Email?.Trim().ToUpperInvariant() == normalizedEmail)
             {
-                throw new InvalidOperationException("You cannot invite yourself to the workspace.");
+                throw new BusinessRuleException("You cannot invite yourself to the workspace.");
             }
             var receiverDetails = await _userService.GetUserDetailsByEmailAsync(normalizedEmail, cancellationToken);
 
@@ -55,20 +56,29 @@ namespace CollabWorkspace.Application.features.Workspaces.Commands.SendInvitatio
 
                 if (isAlreadyMember)
                 {
-                    throw new InvalidOperationException("The user is already a member of the workspace.");
+                    throw new BusinessRuleException("The user is already a member of the workspace.");
                 }
             }
 
             var now = DateTime.UtcNow;
-            var hasPendingInvitation = await _dbContext.WorkspaceInvitations
-                .AnyAsync(i => i.WorkspaceId == request.WorkspaceId
+           await _dbContext.WorkspaceInvitations
+                .Where(i => i.WorkspaceId == request.WorkspaceId
                             && i.InvitedEmail == normalizedEmail
                             && i.Status == InvitationStatus.Pending
-                            && i.ExpiresAt > now, cancellationToken);
+                            && i.ExpiresAt <= now)
+                        .ExecuteUpdateAsync(
+                            s => s.SetProperty(i => i.Status, InvitationStatus.Expired),
+                            cancellationToken
+                        );
 
-            if (hasPendingInvitation)
+           if( await _dbContext.WorkspaceInvitations
+                  .AnyAsync(i => i.WorkspaceId == request.WorkspaceId
+                  && i.InvitedEmail == normalizedEmail
+                  && i.Status == InvitationStatus.Pending, cancellationToken))
+
+          
             {
-                throw new InvalidOperationException("An active pending invitation already exists for this email.");
+                throw new BusinessRuleException("An active pending invitation already exists for this email.");
             }
 
             var rawToken = _invitationTokenGenerator.GenerateRawToken();
