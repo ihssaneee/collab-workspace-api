@@ -1,7 +1,8 @@
-Three-project backend
+Four-project backend
 Api
 Infrastructure
 Domain
+Application
 Domain entities don't depend on EF Core
 User, Workspace, WorkspaceMember, etc. remain plain C# classes.
 WorkspaceMember represents workspace roles

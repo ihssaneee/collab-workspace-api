@@ -113,7 +113,7 @@ namespace CollabWorkspace.Api.Controllers
             return Ok(response);
         }
 
-        [HttpPost("workspaces/{workspaceId}/invitations")]
+        [HttpPost("{workspaceId}/invitations")]
         [Authorize]
         public async Task<IActionResult> SendInvitationAsync(Guid workspaceId, [FromBody] SendInvitationRequest request, CancellationToken cancellationToken)
         {
