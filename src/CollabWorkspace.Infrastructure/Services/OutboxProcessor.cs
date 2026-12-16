@@ -87,18 +87,17 @@ private async Task ProcessOutboxMessagesAsync(CancellationToken cancellationToke
         await dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        // 5. Process the messages OUTSIDE the transaction
-        // (We don't want a slow email send to hold up DB locks or transactions)
+  
         foreach (var message in messages)
         {
             try
             {
                 await ProcessMessageAsync(message, emailSender, cancellationToken);
 
-                // Success: Mark as processed
+             
                 message.Status = OutboxMessageStatus.Processed;
                 message.ProcessedAt = DateTime.UtcNow;
-                message.LockedUntil = null; // Release logical lock
+                message.LockedUntil = null; 
                 message.Error = null;
                 message.Payload = "{}";
             }
@@ -111,13 +110,13 @@ private async Task ProcessOutboxMessagesAsync(CancellationToken cancellationToke
 
                 if (message.RetryCount >= MaxRetries)
                 {
-                    // Permanently failed
+                 
                     message.Status = OutboxMessageStatus.Failed;
                     message.LockedUntil = null;
                 }
                 else
                 {
-                    // Retry with exponential backoff
+                   
                     var delayMinutes = message.RetryCount switch
                     {
                         1 => 1,
@@ -135,7 +134,7 @@ private async Task ProcessOutboxMessagesAsync(CancellationToken cancellationToke
     catch (Exception ex)
     {
         _logger.LogError(ex, "Critical error in outbox processing cycle.");
-        // Transaction will be rolled back automatically by await using
+      
     }
 }
 
