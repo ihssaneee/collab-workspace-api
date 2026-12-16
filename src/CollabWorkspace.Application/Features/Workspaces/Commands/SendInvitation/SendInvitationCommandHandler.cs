@@ -6,6 +6,7 @@ using CollabWorkspace.Domain.Enums;
 using CollabWorkspace.Domain.Entities;
 using CollabWorkspace.Application.DTOs.Email;
 using CollabWorkspace.Domain.Exceptions;
+using System.Text.Json;
 namespace CollabWorkspace.Application.features.Workspaces.Commands.SendInvitation
 {
     public class SendInvitationCommandHandler : IRequestHandler<SendInvitationCommand, Guid>
@@ -99,19 +100,38 @@ namespace CollabWorkspace.Application.features.Workspaces.Commands.SendInvitatio
 
 
 
-            await _emailSender.SendInvitationEmailAsync(
-                new WorkspaceInvitationEmail(
-                    ToEmail: normalizedEmail,
-                    WorkspaceName: workspace.Name,
-                    InvitedByName: senderDetails?.Name ?? "Someone",
-                    InvitationId: invitation.Id,
-                    RawToken: rawToken,
-                    ExpiresAt: invitation.ExpiresAt
-                ),
-                cancellationToken
-            );
+          
+             var emailData = new WorkspaceInvitationEmail
+            (
+                ToEmail: normalizedEmail,
+                WorkspaceName: workspace.Name,
+                InvitedByName: senderDetails?.Name ?? "Someone",
+                InvitationId: invitation.Id,
+                RawToken: rawToken,
+                ExpiresAt: invitation.ExpiresAt
+        );
+
+        var outboxMessage = new OutboxMessage
+        {
+            Id = Guid.NewGuid(),
+            Type = "InvitationEmail",
+            Payload = JsonSerializer.Serialize(emailData),
+            CreatedAt = now,
+            Status = OutboxMessageStatus.Pending
+        };
+               
+           
             _dbContext.WorkspaceInvitations.Add(invitation);
+            _dbContext.OutboxMessages.Add(outboxMessage);
+        try
+        {
             await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            // 
+            throw new BusinessRuleException("An active pending invitation already exists for this email.");
+        }
 
             return invitation.Id;
         }

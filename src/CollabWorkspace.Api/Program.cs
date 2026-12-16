@@ -19,6 +19,7 @@ using FluentValidation;
 using CollabWorkspace.Application.Behaviors;
 using CollabWorkspace.Api.Exceptions;
 using CollabWorkspace.Infrastructure.Settings;
+using CollabWorkspace.Infrastructure.Persistence.Interceptors;
 
 
 
@@ -81,7 +82,8 @@ builder.Services.AddSwaggerGen(options =>
 // The connection string is read from application configuration / User Secrets.
 builder.Services.AddDbContext<CollabWorkspaceDbContext>(options =>
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Configuration.GetConnectionString("DefaultConnection"))
+    .AddInterceptors(new UniqueConstraintInterceptor()));
 
 builder.Services.AddScoped<ICollabWorkspaceDbContext>(provider =>
     provider.GetRequiredService<CollabWorkspaceDbContext>());
@@ -129,6 +131,9 @@ builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
 
 builder.Services.AddScoped<IInvitationTokenGenerator, InvitationTokenGenerator>();
+
+
+builder.Services.AddHostedService<OutboxProcessor>();
 
 // ============================================================
 // Authentication
