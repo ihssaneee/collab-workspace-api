@@ -24,7 +24,7 @@ public class WorkspaceInvitationConfiguration : IEntityTypeConfiguration<Workspa
             .IsUnique()
             .HasDatabaseName("IX_Invitations_TokenHash");
 
-        // Constraints
+
         builder.Property(x => x.InvitedEmail)
             .HasMaxLength(256)
             .IsRequired();
@@ -41,8 +41,10 @@ public class WorkspaceInvitationConfiguration : IEntityTypeConfiguration<Workspa
             .HasConversion<string>()
             .HasMaxLength(20);
 
+       
         builder.Ignore(x => x.IsExpired);
 
+   
         builder.HasOne(x => x.Workspace)
             .WithMany()
             .HasForeignKey(x => x.WorkspaceId)

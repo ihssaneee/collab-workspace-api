@@ -32,5 +32,7 @@ namespace CollabWorkspace.Infrastructure.Data
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
         public DbSet<WorkspaceInvitation> WorkspaceInvitations => Set<WorkspaceInvitation>();
+
+        public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     }
 }
